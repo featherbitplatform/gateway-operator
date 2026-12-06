@@ -83,6 +83,17 @@ require_out_dir() { # require_out_dir <out-dir> <usage>
 # cargo command, so a refusal never starts a build.
 refuse_repo_root() { # refuse_repo_root <out-dir>
   local out_dir="$1" out_phys repo_phys
+  # A `..` segment defeats the physical comparison below when the path does
+  # not exist yet (the cd fails and the lexical fallback keeps the path, so
+  # `nonexist/..` would slip through), hence any parent segment is refused
+  # outright: `..`, `../x`, `x/..`, `x/../y`; a name like `a..b` is fine.
+  # Nothing is created on disk by a refused call.
+  case "/$out_dir/" in
+    */../*)
+      echo "refusing an out-dir with a parent (..) segment: $out_dir" >&2
+      exit 2
+      ;;
+  esac
   case "$out_dir" in
     /*) ;;
     *) out_dir="$PWD/$out_dir" ;;

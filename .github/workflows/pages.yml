@@ -24,7 +24,7 @@ jobs:
     name: build the site
     needs: coverage
     if: ${{ !cancelled() }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       # No checkout: every step below writes under site/ and reads nothing
       # from the repository.
@@ -76,7 +76,7 @@ jobs:
     name: deploy
     needs: build
     if: ${{ !cancelled() && needs.build.result == 'success' && github.ref == 'refs/heads/main' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     # Needs GitHub Pages with source "GitHub Actions" in the repository settings.
     permissions:
       pages: write
