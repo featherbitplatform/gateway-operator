@@ -1,5 +1,7 @@
 # featherbit operator
 
+[![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Ffeatherbitplatform.github.io%2Fgateway-operator%2Fcoverage%2Fbadge.json)](https://featherbitplatform.github.io/gateway-operator/coverage/html/)
+
 Kubernetes operator for the [featherbit](https://github.com/featherbitplatform/gateway) API gateway. It makes the gateway's configuration a set of Kubernetes resources: routes, policies and the shared kinds (supernodes, plugin configs, stores, consumers) are namespaced custom resources in the `featherbit.io/v1alpha1` API group, validated at admission with the gateway's own validation code, and rendered into gateways that are still installed with the existing `featherbit-gateway` Helm chart. A `FeatherbitGateway` object binds one gateway installation to the namespaces and labels it accepts resources from. One team's invalid object is excluded with a condition and never blocks another team's valid change.
 
 ```
