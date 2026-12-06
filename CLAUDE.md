@@ -13,6 +13,7 @@ cargo test --locked                                  # unit + CLI tests
 cargo clippy --all-targets --locked -- -D warnings
 cargo run -- crds > charts/featherbit-operator/crds/featherbit.io.yaml   # regenerate CRDs (CI checks they match)
 helm lint --strict charts/featherbit-operator
+bash dev/coverage.sh target/coverage                 # line coverage (needs cargo install cargo-llvm-cov --locked and rustup component add llvm-tools-preview); CI publishes the report and the badge on GitHub Pages from main
 bash e2e/run.sh                                      # kind-based end-to-end (needs docker, kind, helm, kubectl)
 ```
 
