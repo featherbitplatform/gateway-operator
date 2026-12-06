@@ -13,7 +13,8 @@ permissions:
 jobs:
   coverage:
     name: coverage (cargo-llvm-cov)
-    runs-on: ubuntu-latest
+    # Pinned like the ci.yml jobs, so the toolchain environment matches.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 

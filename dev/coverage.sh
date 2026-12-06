@@ -71,16 +71,35 @@ summary_line() { # summary_line <name> <percent>
 USAGE_BADGE="bash dev/coverage.sh --badge <percent> <out-dir> [label]"
 USAGE_RUST="bash dev/coverage.sh <out-dir>"
 
-# Rejects an empty out-dir argument: "" would resolve to "$PWD/", and the
-# HTML report would then be rebuilt inside the repository root.
+# Rejects an empty out-dir argument: "" would resolve to "$PWD/" and the
+# report would land in the caller's directory, not in a folder of its own.
 require_out_dir() { # require_out_dir <out-dir> <usage>
   [ -n "$1" ] || { printf 'usage: %s\n' "$2" >&2; exit 2; }
+}
+
+# Refuses an out-dir that resolves to the repository root: the report (html/
+# and badge.json) would then sit among the source files. Compared physically,
+# so `.`, `./` and the root's absolute path are caught. Called before any
+# cargo command, so a refusal never starts a build.
+refuse_repo_root() { # refuse_repo_root <out-dir>
+  local out_dir="$1" out_phys repo_phys
+  case "$out_dir" in
+    /*) ;;
+    *) out_dir="$PWD/$out_dir" ;;
+  esac
+  out_phys="$(cd "$out_dir" 2>/dev/null && pwd -P)" || out_phys="$out_dir"
+  repo_phys="$(cd "$REPO_ROOT" && pwd -P)"
+  if [ "$out_phys" = "$repo_phys" ]; then
+    echo "refusing to write the coverage report into the repository root" >&2
+    exit 2
+  fi
 }
 
 if [ "${1:-}" = "--badge" ]; then
   { [ "$#" -eq 3 ] || [ "$#" -eq 4 ]; } \
     || { echo "usage: $USAGE_BADGE" >&2; exit 2; }
   require_out_dir "$3" "$USAGE_BADGE"
+  refuse_repo_root "$3"
   write_badge "$2" "$3" "${4:-coverage}" >/dev/null
   exit 0
 fi
@@ -92,6 +111,7 @@ case "$OUT_DIR" in
   /*) ;;
   *) OUT_DIR="$PWD/$OUT_DIR" ;;
 esac
+refuse_repo_root "$OUT_DIR"
 
 cd "$REPO_ROOT"
 

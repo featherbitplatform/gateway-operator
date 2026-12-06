@@ -26,8 +26,8 @@ jobs:
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
+      # No checkout: every step below writes under site/ and reads nothing
+      # from the repository.
       # The artifact can be missing (a failed measurement uploads nothing):
       # continue-on-error keeps the job alive and the fallback step below
       # writes the unknown/lightgrey badge instead.
