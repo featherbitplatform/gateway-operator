@@ -10,10 +10,6 @@ all-features = true
 # surface as warnings.
 yanked = "deny"
 ignore = [
-    # smartstring is unmaintained (repo archived 2026-05-03); pulled in via the
-    # featherbit gateway crate -> casbin -> rhai. No safe upgrade exists;
-    # revisit when the gateway moves off it.
-    "RUSTSEC-2026-0249",
     # rustls-pemfile is unmaintained (archived 2025-08); pulled in via
     # axum-server 0.7 (our TLS listener). Revisit when axum-server drops it.
     "RUSTSEC-2025-0134",
