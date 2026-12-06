@@ -6,7 +6,7 @@
 #   GATEWAY_CHART          gateway chart: an OCI reference (default: the published chart) or a local
 #                          path to a checkout of featherbitplatform/gateway. Needs config.gatewayConfigMap
 #                          (gateway chart >= 0.16).
-#   GATEWAY_CHART_VERSION  chart version for an OCI GATEWAY_CHART (default 0.18.0); ignored for a path.
+#   GATEWAY_CHART_VERSION  chart version for an OCI GATEWAY_CHART (default 0.19.0); ignored for a path.
 #   GATEWAY_IMAGE_TAG      gateway image tag override; empty (default) uses the chart's appVersion.
 #                          Use `edge` with a develop checkout of the chart.
 set -euo pipefail
@@ -21,7 +21,7 @@ GATEWAY_IMAGE_TAG=${GATEWAY_IMAGE_TAG:-}
 IMAGE=featherbit-operator:e2e
 CHART_VERSION_ARGS=()
 case "$GATEWAY_CHART" in
-  oci://*) CHART_VERSION_ARGS=(--version "${GATEWAY_CHART_VERSION:-0.18.0}") ;;
+  oci://*) CHART_VERSION_ARGS=(--version "${GATEWAY_CHART_VERSION:-0.19.0}") ;;
 esac
 IMAGE_TAG_ARGS=()
 if [ -n "$GATEWAY_IMAGE_TAG" ]; then IMAGE_TAG_ARGS=(--set "image.tag=$GATEWAY_IMAGE_TAG"); fi
@@ -77,7 +77,10 @@ helm install edge "$GATEWAY_CHART" ${CHART_VERSION_ARGS[@]+"${CHART_VERSION_ARGS
 kubectl apply -f e2e/samples/gateway-configmap.yaml -f e2e/samples/policy-hello.yaml -f e2e/samples/route-hello.yaml
 wait_cond gw featherbitgateway/edge Ready
 wait_cond shop route/hello Programmed
-kubectl -n gw get configmap edge-gateway-config -o jsonpath='{.data.gateway\.yaml}' | grep -q 'via": "operator' \
+# Checks the node and its payload word, not the exact quoting: the YAML emitter
+# decides how the JSON string in response_example is quoted.
+rendered=$(kubectl -n gw get configmap edge-gateway-config -o jsonpath='{.data.gateway\.yaml}')
+{ grep -q 'type: mocking' <<<"$rendered" && grep -q operator <<<"$rendered"; } \
   || fail "ConfigMap not rendered"
 kubectl -n gw port-forward svc/edge-featherbit-gateway 18080:80 >/dev/null 2>&1 &
 PF_PIDS+=($!)
