@@ -982,8 +982,8 @@ checksum = "da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223"
 
 [[package]]
 name = "featherbit"
-version = "0.19.0"
-source = "git+https://github.com/featherbitplatform/gateway?tag=v0.19.0#5effc792c8c4a15c9da69e425d488b577fcada1b"
+version = "0.19.1"
+source = "git+https://github.com/featherbitplatform/gateway?tag=v0.19.1#ed1d5c11c279b703f3d71df216fc6bf251a58c37"
 dependencies = [
  "arc-swap",
  "async-trait",
@@ -1037,7 +1037,7 @@ dependencies = [
 
 [[package]]
 name = "featherbit-operator"
-version = "0.19.0"
+version = "0.19.1"
 dependencies = [
  "anyhow",
  "axum",
